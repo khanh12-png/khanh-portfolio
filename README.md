@@ -37,13 +37,12 @@ Pages: `/` · `/work/[slug]` · `/about` · `/contact` · the CMS at `/studio`
 After this, pressing **Publish** in the CMS rebuilds the live site in a minute or two.
 
 ### 6. Fill in the CMS
-Do these in this order, because each one leans on the one before:
 1. **Roles**: add each role option (Brand Strategy, Experiential Strategy, Naming, Copywriting, Verbal Identity, Campaign Strategy, Experience Production). Drag them into the order they should show on every case study.
-2. **Case studies**: one entry per project. It holds both the homepage tile and the case study page.
-3. **Homepage**: add the case studies to the list. The order sets which tile sits on top and the order of the phone index.
-4. **About me**, **Contact** and **Site settings** open with the placeholder copy already filled in. Edit and publish each one.
+2. **Case studies**: one entry per project. It holds both the homepage tile and the case study page. Once published, it appears on the homepage on its own. Switch off **Show on the homepage** to take one off the matrix.
+3. **Homepage**: the matrix labels, and an optional list that sets the order of the tiles (which sits on top, and the order of the phone index).
+4. **About me**, **Contact** and **Site settings** open with your draft copy filled in. Edit and publish each one.
 
-A page keeps showing its placeholder content until its document is published. The case study placeholders disappear once the first real case study is published.
+Until something is published, the homepage shows an empty matrix. About me and Contact show your draft copy.
 
 ## Your own domain
 In Vercel: your project → **Settings → Domains**, add the domain and follow the instructions there. Then add the new address to Sanity's CORS origins (step 4), and add an environment variable `SITE_URL` = `https://yourdomain.com` so the sitemap and share links use it.

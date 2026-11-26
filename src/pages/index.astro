@@ -108,6 +108,7 @@ const tiles = home.projects.map((p, i) => {
       }
     </div>
 
+    {tiles.length > 0 && (
     <section class="kn-index" aria-label="Project index">
       <h2 class="kn-index-h">Index</h2>
       {
@@ -130,6 +131,7 @@ const tiles = home.projects.map((p, i) => {
         )
       }
     </section>
+    )}
   </main>
 </Base>
 

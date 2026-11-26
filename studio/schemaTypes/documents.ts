@@ -70,6 +70,14 @@ export const project = defineType({
       validation: (r) => r.required(),
     }),
     defineField({
+      name: 'showOnHomepage',
+      title: 'Show on the homepage',
+      type: 'boolean',
+      group: 'tile',
+      initialValue: true,
+      description: 'Every published case study appears on the homepage. Switch this off to take it off the matrix.',
+    }),
+    defineField({
       name: 'orientation',
       title: 'Key visual on the homepage',
       type: 'string',
@@ -237,10 +245,10 @@ export const homepage = defineType({
     }),
     defineField({
       name: 'projects',
-      title: 'Projects on the homepage',
+      title: 'Order on the homepage',
       type: 'array',
       description:
-        'Drag to reorder. The order sets the stacking (last on top) and the phone index. Move a tile with its sliders in the case study entry.',
+        'Optional. Every published case study is on the homepage already. Add them here only to set the order: it decides which tile sits on top (last on top) and the order of the phone index. Ones not listed follow after. Move a tile with the sliders in its case study entry.',
       of: [defineArrayMember({ type: 'reference', to: [{ type: 'project' }] })],
       components: { input: MatrixPreview },
       validation: (r) => r.unique(),

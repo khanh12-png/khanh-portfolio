@@ -5,6 +5,9 @@
 }
 .kn-inner {
   --u: min(calc(100cqw / 36), calc(100vh / 23));
+  /* The homepage scales as one picture: on a short window the unit follows the height, so type
+     follows the unit too. --cq is what 1cqw would be if the page were exactly 36 units wide. */
+  --cq: calc(var(--u) * 0.36);
   --side: var(--u);
   --kn-screen: 100vh;
   min-height: 100vh;
@@ -26,6 +29,10 @@
   flex: 1 1 auto;
   padding-top: var(--u);
 }
+.kn-inner .brand {
+  --name-fs: max(16px, calc(2.1 * var(--cq)));
+  --role-fs: max(10px, calc(0.85 * var(--cq)));
+}
 /* The desktop homepage never scrolls, so at rest the header panes are transparent. */
 .kn-inner .glass:not(.is-over) {
   background: transparent;
@@ -33,12 +40,19 @@
   backdrop-filter: none;
 }
 
+/* On a window taller than the page needs, the matrix moves down to the middle, in whole units so
+   the axes stay on grid lines. */
+@supports (width: round(down, 10px, 4px)) {
+  .kn-plot {
+    margin-top: max(0px, round(down, calc((100vh - 23 * var(--u)) / 2), var(--u)));
+  }
+}
 /* Matrix: 30 × 18 units, centred, so both axes sit on grid lines at any size. */
 .kn-plot {
   position: relative;
   width: calc(30 * var(--u));
   height: calc(18 * var(--u));
-  margin: 0 auto;
+  margin-inline: auto;
   --hx: calc(10 * var(--u));
   --hy: calc(8 * var(--u));
 }
@@ -62,7 +76,7 @@
 .kn-axis {
   position: absolute;
   z-index: 15;
-  font-size: max(17px, 1.35cqw);
+  font-size: max(12px, calc(1.35 * var(--cq)));
   line-height: 1;
   padding: 3px 7px;
   background: var(--bg);
@@ -169,7 +183,7 @@
   color: var(--ink);
   font-family: var(--mono);
   font-weight: 400;
-  font-size: max(11px, 0.85cqw);
+  font-size: max(10px, calc(0.85 * var(--cq)));
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -190,7 +204,7 @@
 .kn-cap-sub {
   font-family: var(--sans);
   font-weight: 500;
-  font-size: max(16px, 1.15cqw);
+  font-size: max(13px, calc(1.15 * var(--cq)));
   letter-spacing: 0;
   text-transform: none;
   color: var(--ink);
@@ -202,7 +216,7 @@
   background: var(--ink);
   font-family: var(--mono);
   font-weight: 400;
-  font-size: max(11px, 0.85cqw);
+  font-size: max(10px, calc(0.85 * var(--cq)));
   letter-spacing: 0.06em;
   text-transform: uppercase;
   line-height: 1.1;
@@ -219,7 +233,7 @@
   color: #ffffff;
   font-family: var(--mono);
   font-weight: 400;
-  font-size: max(11px, 0.85cqw);
+  font-size: max(10px, calc(0.85 * var(--cq)));
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -239,7 +253,7 @@
   margin: 0 0 12px;
   font-family: var(--mono);
   font-weight: 400;
-  font-size: max(11px, 0.85cqw);
+  font-size: max(10px, calc(0.85 * var(--cq)));
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-2);
@@ -258,7 +272,7 @@
 .kn-row-n {
   font-family: var(--mono);
   font-weight: 400;
-  font-size: max(11px, 0.85cqw);
+  font-size: max(10px, calc(0.85 * var(--cq)));
   color: var(--ink-2);
   letter-spacing: 0.06em;
 }
@@ -275,7 +289,12 @@
 }
 
 @container page (max-width: 760px) {
+  .kn-inner .brand {
+    --name-fs: 22px;
+    --role-fs: max(11px, 0.85cqw);
+  }
   .kn-inner {
+    --cq: 1cqw;
     --u: calc(100cqw / 12);
     --side: var(--u);
     min-height: 0;
@@ -290,6 +309,7 @@
     height: var(--ph);
     --hx: calc(5 * var(--u));
     --hy: calc(var(--ph) / 2 - var(--u));
+    margin-top: 0;
     /* The space under the plot fills out the first screen, so the Index starts where the screen ends. */
     margin-bottom: calc(var(--kn-screen) - 4 * var(--u) - var(--ph));
   }

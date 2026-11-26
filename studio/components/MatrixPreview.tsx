@@ -23,26 +23,28 @@ export function MatrixPreview(props: ArrayOfObjectsInputProps) {
   const key = refs.join(',');
 
   useEffect(() => {
-    if (!refs.length) {
-      setTiles([]);
-      return;
-    }
     let alive = true;
-    const ids = refs.flatMap((id) => [id, `drafts.${id}`]);
+    // Every case study that shows on the homepage, in the same order the site uses:
+    // the ones in this list first, in list order, then the rest by date created.
     client
-      .fetch<Tile[]>(
-        `*[_id in $ids]{ _id, client, status, orientation, x, y, size, "url": tileImage.asset->url }`,
-        { ids },
+      .fetch<(Tile & { show?: boolean; created?: string })[]>(
+        `*[_type == "project"] | order(_createdAt asc){ _id, client, status, orientation, x, y, size, "show": showOnHomepage, "created": _createdAt, "url": tileImage.asset->url }`,
       )
       .then((docs) => {
         if (!alive) return;
         // Prefer the draft, so the map shows unpublished slider moves too.
-        const byId = new Map<string, Tile>();
+        const byId = new Map<string, Tile & { show?: boolean }>();
         docs.forEach((d) => {
           const id = d._id.replace(/^drafts\./, '');
-          if (!byId.has(id) || d._id.startsWith('drafts.')) byId.set(id, d);
+          if (!byId.has(id) || d._id.startsWith('drafts.')) byId.set(id, { ...d, _id: id });
         });
-        setTiles(refs.map((id) => byId.get(id)).filter(Boolean) as Tile[]);
+        const rank = (id: string) => (refs.indexOf(id) === -1 ? refs.length : refs.indexOf(id));
+        const list = [...byId.values()]
+          .filter((t) => t.show !== false)
+          .map((t, i) => ({ t, i }))
+          .sort((a, b) => rank(a.t._id) - rank(b.t._id) || a.i - b.i)
+          .map(({ t }) => t);
+        setTiles(list);
       });
     return () => {
       alive = false;

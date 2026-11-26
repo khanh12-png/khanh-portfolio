@@ -4,7 +4,6 @@ import { createClient, type SanityClient } from '@sanity/client';
 import { createImageUrlBuilder } from '@sanity/image-url';
 import {
   fallbackAbout,
-  fallbackCaseStudy,
   fallbackContact,
   fallbackHomepage,
   fallbackSettings,
@@ -69,27 +68,43 @@ export function getSettings(): Promise<SiteSettings> {
 }
 
 export async function getHomepage(): Promise<Homepage> {
-  const h = await fetchOr<{ labels?: Partial<Homepage['labels']>; projects?: Homepage['projects'] }>(
-    `*[_id == "homepage"][0]{ labels, "projects": projects[]->${TILE}[defined(slug)] }`,
+  // Every published case study is on the homepage unless it is switched off in its entry.
+  // The Homepage list only sets the order (which tile sits on top, and the phone index).
+  // Case studies not in that list follow after the ones that are.
+  const h = await fetchOr<{
+    labels?: Partial<Homepage['labels']>;
+    order?: string[];
+    projects?: Homepage['projects'];
+  }>(
+    `{
+      "labels": *[_id == "homepage"][0].labels,
+      "order": *[_id == "homepage"][0].projects[]._ref,
+      "projects": *[_type == "project" && defined(slug.current) && showOnHomepage != false] | order(_createdAt asc) ${TILE}
+    }`,
   );
-  if (!h) return fallbackHomepage;
   const d = fallbackHomepage.labels;
+  const order = h?.order ?? [];
+  const rank = (id: string) => {
+    const i = order.indexOf(id);
+    return i === -1 ? order.length : i;
+  };
+  const projects = [...(h?.projects ?? [])]
+    .map((p, i) => ({ p, i }))
+    .sort((a, b) => rank(a.p._id) - rank(b.p._id) || a.i - b.i)
+    .map(({ p }) => p);
   return {
     labels: {
-      top: h.labels?.top || d.top,
-      bottom: h.labels?.bottom || d.bottom,
-      left: h.labels?.left || d.left,
-      right: h.labels?.right || d.right,
+      top: h?.labels?.top || d.top,
+      bottom: h?.labels?.bottom || d.bottom,
+      left: h?.labels?.left || d.left,
+      right: h?.labels?.right || d.right,
     },
-    projects: h.projects ?? [],
+    projects,
   };
 }
 
 export async function getCaseStudies(): Promise<CaseStudy[]> {
-  const list = await fetchOr<CaseStudy[]>(`*[_type == "project" && defined(slug.current)]${CASE}`);
-  if (list && list.length) return list;
-  // Nothing in the CMS yet: one placeholder case study for each placeholder tile.
-  return fallbackHomepage.projects.map(fallbackCaseStudy);
+  return (await fetchOr<CaseStudy[]>(`*[_type == "project" && defined(slug.current)]${CASE}`)) ?? [];
 }
 
 export async function getAbout(): Promise<About> {
