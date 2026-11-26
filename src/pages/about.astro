@@ -1,0 +1,144 @@
+---
+import Base from '../layouts/Base.astro';
+import { getAbout } from '../lib/sanity';
+import '../styles/about.css';
+
+const a = await getAbout();
+const note = (a.offerNote ?? '').trim();
+---
+
+<Base title="About me" description={a.blurb} current="about" innerClass="ab-inner">
+  <main>
+    <section class="ab-intro" aria-labelledby="ab-lead">
+      <h1 class="ab-lead" id="ab-lead">{a.blurb}</h1>
+    </section>
+
+    {
+      a.practices.length > 0 && (
+        <section class="ab-sec ab-row" aria-labelledby="ab-svc-k">
+          <h2 class="ab-side trim" id="ab-svc-k">
+            Offerings
+          </h2>
+          <div class="ab-main">
+            {a.practices.map((g) => (
+              <div class="ab-tree-g">
+                <h3 class="ab-k ab-tree-k">{g.name}</h3>
+                <ul class="ab-tree" aria-label={g.name}>
+                  {(g.services ?? []).map((it) => (
+                    <li>{it}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            {note && <p class="ab-offer-note trim">{note}</p>}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      a.moments.length > 0 && (
+        <section class="ab-sec ab-row" aria-labelledby="ab-mo-k">
+          <h2 class="ab-side trim" id="ab-mo-k">
+            Moments to engage
+          </h2>
+          <div class="ab-main">
+            <ul class="ab-moments">
+              {a.moments.map((m) => (
+                <li>
+                  <span class="ab-mo-t trim">{m.name}</span>
+                  <span class="ab-mo-d trim">{m.description}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      a.clients.length > 0 && (
+        <section class="ab-sec ab-row" aria-labelledby="ab-cl-k">
+          <h2 class="ab-side trim" id="ab-cl-k">
+            Selected clients
+          </h2>
+          <div class="ab-main">
+            <ul class="ab-clients">
+              {a.clients.map((c) => (
+                <li class="trim">{c}</li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      a.experiences.length > 0 && (
+        <section class="ab-sec" aria-labelledby="ab-hist-k">
+          <div class="ab-row ab-hist-top">
+            <h2 class="ab-side trim" id="ab-hist-k">
+              Experiences
+            </h2>
+            <div class="ab-ctrl">
+              <button class="btn-square ab-arrow is-off" type="button" aria-label="Previous role" data-prev>
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.5" />
+                </svg>
+              </button>
+              <button class="btn-square ab-arrow" type="button" aria-label="Next role" data-next>
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="ab-track" tabindex="0" role="region" aria-label="Experiences, scrolls sideways" data-track>
+            {a.experiences.map((h) => (
+              <article class="ab-job">
+                {h.years && <p class="ab-k">{h.years}</p>}
+                {h.company && <h3 class="ab-job-co">{h.company}</h3>}
+                {h.role && <p class="ab-k ab-job-role">{h.role}</p>}
+                {(h.points ?? []).length > 0 && (
+                  <ul class="ab-job-d">
+                    {(h.points ?? []).map((pt) => (
+                      <li>{pt}</li>
+                    ))}
+                  </ul>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </main>
+</Base>
+
+<script>
+  // Experiences: the arrows scroll one card at a time and fade at either end.
+  const track = document.querySelector<HTMLElement>('[data-track]');
+  const prev = document.querySelector<HTMLButtonElement>('[data-prev]');
+  const next = document.querySelector<HTMLButtonElement>('[data-next]');
+  if (track && prev && next) {
+    const step = () => {
+      const card = track.querySelector<HTMLElement>('.ab-job');
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 12;
+      return card ? card.getBoundingClientRect().width + gap : track.clientWidth;
+    };
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const update = () => {
+      const atStart = track.scrollLeft <= 2;
+      const atEnd = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
+      prev.classList.toggle('is-off', atStart);
+      next.classList.toggle('is-off', atEnd);
+      prev.setAttribute('aria-disabled', String(atStart));
+      next.setAttribute('aria-disabled', String(atEnd));
+    };
+    prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: smooth ? 'smooth' : 'auto' }));
+    next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: smooth ? 'smooth' : 'auto' }));
+    track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  }
+</script>

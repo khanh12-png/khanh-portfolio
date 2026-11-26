@@ -1,0 +1,94 @@
+---
+import { getSettings } from '../lib/sanity';
+import { NAV } from '../lib/nav';
+
+interface Props {
+  current?: 'home' | 'about' | 'contact' | null;
+}
+const { current = null } = Astro.props;
+const settings = await getSettings();
+---
+
+<header class="site-head">
+  <div class="brand" data-brand>
+    <p class="brand-name trim">{settings.name}</p>
+    <p class="brand-role trim">{settings.role}</p>
+  </div>
+  <nav class="site-nav" aria-label="Site">
+    {
+      NAV.map((i) => (
+        <a class="glass trim" data-glass href={i.href} aria-current={current === i.key ? 'page' : undefined}>
+          {i.label}
+        </a>
+      ))
+    }
+  </nav>
+  <button
+    class="menu-btn glass trim"
+    data-glass
+    data-menu-btn
+    type="button"
+    aria-expanded="false"
+    aria-controls="site-menu">Menu</button
+  >
+</header>
+
+<script>
+  const brand = document.querySelector<HTMLElement>('[data-brand]');
+  const panes = Array.from(document.querySelectorAll<HTMLElement>('[data-glass]'));
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+
+  // The name fades once the page has scrolled more than 8px.
+  // Each pane turns to glass while it overlaps an image or video.
+  let queued = false;
+  const check = () => {
+    queued = false;
+    brand?.classList.toggle('is-faded', window.scrollY > 8);
+    const media = Array.from(document.querySelectorAll<HTMLElement>('[data-media]'));
+    for (const p of panes) {
+      const r = p.getBoundingClientRect();
+      if (!r.width) continue;
+      const over = media.some((m) => {
+        const q = m.getBoundingClientRect();
+        return r.right > q.left && r.left < q.right && r.bottom > q.top && r.top < q.bottom;
+      });
+      p.classList.toggle('is-over', over);
+    }
+  };
+  const queue = () => {
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(check);
+    }
+  };
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  document.addEventListener('media:moved', queue);
+  check();
+
+  // Phone menu: the label swaps Menu / Close, an outside tap or Esc closes it,
+  // and focus moves into it when it opens.
+  const setOpen = (open: boolean, returnFocus = false) => {
+    if (!btn || !menu) return;
+    menu.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? 'Close' : 'Menu';
+    if (open) menu.querySelector<HTMLElement>('a')?.focus();
+    else if (returnFocus) btn.focus();
+  };
+  btn?.addEventListener('click', () => setOpen(menu?.hidden ?? false));
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (!menu || menu.hidden) return;
+      const t = e.target as Element | null;
+      if (t?.closest('[data-menu]') || t?.closest('[data-menu-btn]')) return;
+      setOpen(false);
+    },
+    true,
+  );
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu && !menu.hidden) setOpen(false, true);
+  });
+</script>

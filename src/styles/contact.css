@@ -1,0 +1,87 @@
+/* Contact: one screen on desktop. Header, the centre block, the footer pinned to the bottom. */
+.ct-inner {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: var(--u);
+}
+.ct-main {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: calc(2 * var(--u)) 0;
+}
+.ct-big {
+  margin: 0;
+  font-size: 22cqw;
+  --lh: 1;
+  line-height: var(--lh);
+  letter-spacing: -0.045em;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.ct-big span {
+  display: inline-block;
+  text-indent: 0;
+}
+/* Centred under the headline, which works as a statement. Everything else aligns left. */
+.ct-links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: max(10px, 0.7cqw);
+  margin-top: calc(1.5 * var(--u));
+}
+.ct-link {
+  font-size: max(22px, 2.2cqw);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+  color: var(--ink);
+  text-underline-offset: 0.12em;
+  text-decoration-thickness: 1px;
+  border-radius: 4px;
+}
+.ct-link:hover {
+  text-decoration: underline;
+}
+.ct-foot {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ct-city,
+.ct-time {
+  margin: 0;
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: max(11px, 0.85cqw);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+.ct-city {
+  color: var(--ink);
+}
+.ct-time {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+@container page (max-width: 760px) {
+  .ct-inner {
+    padding: var(--u) 20px;
+  }
+  .ct-main {
+    padding: var(--u) 0;
+  }
+  .ct-links {
+    margin-top: var(--u);
+  }
+  .ct-link {
+    font-size: 22px;
+  }
+}

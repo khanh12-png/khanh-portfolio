@@ -1,0 +1,365 @@
+/* ——— Fonts ——— */
+@font-face {
+  font-family: 'Suisse Rice';
+  src: url('/fonts/SuisseRice-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Suisse Rice Mono';
+  src: url('/fonts/SuisseRiceMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ——— Tokens ——— */
+:root {
+  --bg: #f7f7f7;
+  --surface: #ffffff;
+  --ink: #111111;
+  --ink-2: #6e706a;
+  --grid: #e5e5e5;
+  --grid-hover: #dadada;
+  --rule: #c4c4c4;
+  --ease: 0.25s ease;
+  --sans: 'Suisse Rice', Helvetica, Arial, sans-serif;
+  --mono: 'Suisse Rice Mono', ui-monospace, monospace;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--bg);
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+a {
+  color: var(--ink);
+}
+img,
+video {
+  display: block;
+  max-width: 100%;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ——— Page container ———
+   Every page is a container, so sizes use cqw. One unit, --u, sets every measurement. */
+.page {
+  container-type: inline-size;
+  container-name: page;
+  position: relative;
+  min-height: 100vh;
+  overflow-x: clip;
+  background: var(--bg);
+}
+.inner {
+  --u: calc(100cqw / 36);
+  --side: var(--u);
+}
+@container page (max-width: 760px) {
+  .inner {
+    --u: calc(100cqw / 12);
+    --side: 20px;
+  }
+}
+
+/* ——— Trimming text to the letters ———
+   Trims each text box to the cap height and the baseline, so text sits on grid lines.
+   Set --lh to the element's unitless line-height. */
+.trim {
+  text-box: trim-both cap alphabetic;
+}
+/* Browsers without text-box: the same trim from Suisse's metrics (cap 0.725, ascent 1.014,
+   descent 0.246). Top = (L/2 − 0.341)em, bottom = (L/2 − 0.384)em. */
+@supports not (text-box: trim-both cap alphabetic) {
+  .trim::before,
+  .trim::after {
+    content: '';
+    display: table;
+  }
+  .trim::before {
+    margin-bottom: calc((0.341 - var(--lh, 1.2) / 2) * 1em);
+  }
+  .trim::after {
+    margin-top: calc((0.384 - var(--lh, 1.2) / 2) * 1em);
+  }
+}
+
+/* ——— Type ——— */
+.t-label {
+  margin: 0;
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: max(11px, 0.85cqw);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  --lh: 1.2;
+  line-height: var(--lh);
+  color: var(--ink-2);
+}
+
+/* ——— Global header ——— */
+.site-head {
+  position: sticky;
+  top: var(--u);
+  z-index: 60;
+  height: calc(2 * var(--u));
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px 16px;
+}
+/* Name and role are pinned to the grid: the name's cap height starts on one line,
+   the role's baseline sits just under the next. */
+.brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: content-box;
+  height: calc(var(--u) + 1px);
+  padding: 16px 14px;
+  margin: -16px -14px;
+  min-width: 0;
+  transition: opacity var(--ease);
+}
+.brand.is-faded {
+  opacity: 0;
+  pointer-events: none;
+}
+.brand-name {
+  display: block;
+  margin: 0;
+  font-size: max(26px, 2.1cqw);
+  --lh: 1.1;
+  line-height: var(--lh);
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.brand-role {
+  margin: 0;
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: max(11px, 0.85cqw);
+  --lh: 1.2;
+  line-height: var(--lh);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.site-nav {
+  display: flex;
+  gap: 6px;
+  margin: -16px -12px 0 0;
+}
+.site-nav a {
+  display: inline-block;
+  padding: 16px 12px;
+  --lh: 1;
+  line-height: var(--lh);
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+.site-nav a:hover,
+.site-nav a[aria-current='page'] {
+  text-decoration: underline;
+}
+/* Fixed width so swapping Menu for Close never moves the button. */
+.menu-btn {
+  display: none;
+  flex: 0 0 auto;
+  min-width: 68px;
+  text-align: right;
+  margin: -16px -12px 0 0;
+  padding: 16px 12px;
+  border: 0;
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  --lh: 1;
+  line-height: var(--lh);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* Liquid glass: each header item is its own pane. On the plain page it softens what passes
+   behind it; over an image or video it turns into visible glass. */
+.glass {
+  border-radius: 4px;
+  background: rgba(247, 247, 247, 0.6);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0);
+  transition:
+    background-color var(--ease),
+    box-shadow var(--ease);
+}
+.glass.is-over {
+  background: rgba(255, 255, 255, 0.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.8);
+  backdrop-filter: blur(18px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.25),
+    0 6px 20px rgba(0, 0, 0, 0.14);
+}
+
+.site-menu {
+  display: none;
+}
+.site-menu a {
+  display: block;
+  padding: 14px 16px;
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-underline-offset: 4px;
+  color: var(--ink);
+}
+.site-menu a[aria-current='page'] {
+  text-decoration: underline;
+}
+.site-menu a + a {
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+@container page (max-width: 760px) {
+  .site-nav {
+    display: none;
+  }
+  .menu-btn {
+    display: inline-block;
+    position: relative;
+    z-index: 101;
+  }
+  .site-head {
+    gap: 8px;
+  }
+  .brand-name {
+    font-size: 22px;
+  }
+}
+
+/* The menu sits outside the page container (fixed elements must), so it uses a media query. */
+@media (max-width: 760px) {
+  .site-menu:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    z-index: 102;
+    top: calc(100vw / 12 + 34px);
+    right: var(--menu-right, 20px);
+    min-width: 180px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.55);
+    -webkit-backdrop-filter: blur(20px) saturate(1.8);
+    backdrop-filter: blur(20px) saturate(1.8);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.6),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.3),
+      0 8px 24px rgba(0, 0, 0, 0.14);
+  }
+}
+
+/* ——— Media placeholders (before a real image is added) ——— */
+.ph {
+  width: 100%;
+  background: linear-gradient(135deg, #c4c4c0 0%, #e4e4e0 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #555;
+  text-align: center;
+}
+.media {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+
+/* ——— The + button and arrows ——— */
+.btn-square {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--grid);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color var(--ease),
+    opacity var(--ease);
+}
+.btn-square:hover {
+  background: var(--grid-hover);
+}
+/* The tappable area always reaches 44px, even when the button is drawn smaller. */
+.btn-square::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

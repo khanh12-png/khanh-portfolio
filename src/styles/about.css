@@ -1,0 +1,357 @@
+/* About. Same grid unit as every other page. */
+.ab-inner {
+  padding: var(--u) var(--u) calc(3 * var(--u));
+}
+.ab-row {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: max(12px, 1cqw);
+}
+.ab-k {
+  margin: 0;
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: max(11px, 0.85cqw);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: var(--ink-2);
+}
+/* Every section opens the same way: 3u of space, a divider, 1u, the label on the left. */
+.ab-sec {
+  margin-top: calc(3 * var(--u));
+  padding-top: var(--u);
+  border-top: 1px solid var(--rule);
+}
+.ab-side {
+  grid-column: 1 / span 4;
+  margin: 0;
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: max(11px, 0.85cqw);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  --lh: 1.4;
+  line-height: var(--lh);
+  color: var(--ink);
+}
+.ab-main {
+  grid-column: 5 / span 8;
+  min-width: 0;
+}
+
+/* Blurb: Statement style, width in grid units so it scales and never runs past the margin. */
+.ab-lead {
+  margin: calc(1.5 * var(--u)) 0 0;
+  width: calc(25 * var(--u));
+  max-width: 100%;
+  font-size: max(30px, 3.2cqw);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+}
+
+/* Offerings: a tree drawn with the same 1px line as every divider. Practice labels sit where the
+   moment names sit; services start where the descriptions start. */
+.ab-tree-g {
+  --br: max(32px, 2.4cqw);
+  --mid: calc(6px + 0.55 * max(22px, 2.2cqw));
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  column-gap: max(12px, 1cqw);
+}
+.ab-tree-g + .ab-tree-g {
+  margin-top: var(--u);
+}
+/* The first service's cap height lines up with the OFFERINGS label. */
+.ab-tree-g:first-child {
+  margin-top: calc(-6px - 0.2 * max(22px, 2.2cqw));
+}
+.ab-tree-k {
+  grid-column: 1 / span 3;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  gap: max(12px, 1cqw);
+  height: calc(2 * var(--mid));
+  margin: 0 calc(var(--br) - max(12px, 1cqw)) 0 0;
+}
+.ab-tree-k::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--rule);
+}
+.ab-tree {
+  grid-column: 4 / span 5;
+  margin: 0 0 0 calc(-1 * var(--br));
+  padding: 0;
+  list-style: none;
+}
+.ab-tree li {
+  position: relative;
+  padding: 6px 0 6px var(--br);
+  font-size: max(22px, 2.2cqw);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+.ab-tree li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: var(--mid);
+  width: calc(var(--br) - 12px);
+  height: 1px;
+  background: var(--rule);
+}
+.ab-tree li::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--rule);
+}
+.ab-tree li:first-child::after {
+  top: var(--mid);
+}
+.ab-tree li:last-child::after {
+  bottom: auto;
+  height: var(--mid);
+}
+.ab-tree li:only-child::after {
+  display: none;
+}
+.ab-offer-note {
+  margin: calc(1.5 * var(--u)) 0 0;
+  text-wrap: pretty;
+  font-size: max(17px, 1.35cqw);
+  --lh: 1.45;
+  line-height: var(--lh);
+  letter-spacing: -0.005em;
+  color: var(--ink-2);
+}
+
+/* Moments to engage: no dividers. Name and description are trimmed and top-aligned. */
+.ab-moments {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ab-moments li {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  column-gap: max(12px, 1cqw);
+  align-items: start;
+  padding: max(20px, 1.5cqw) 0;
+}
+.ab-moments li:first-child {
+  padding-top: 0;
+}
+.ab-moments li:last-child {
+  padding-bottom: 0;
+}
+.ab-mo-t {
+  display: block;
+  grid-column: 1 / span 3;
+  font-size: max(22px, 2.2cqw);
+  --lh: 1.1;
+  line-height: var(--lh);
+  letter-spacing: -0.015em;
+}
+.ab-mo-d {
+  display: block;
+  grid-column: 4 / span 5;
+  max-width: 24em;
+  font-size: max(17px, 1.35cqw);
+  --lh: 1.4;
+  line-height: var(--lh);
+  color: var(--ink-2);
+}
+
+/* Selected clients: names only, three columns reading down. Each name is trimmed;
+   the padding keeps a 1.5 line pitch and the list's negative margin cancels the last one. */
+.ab-clients {
+  margin: 0 0 -0.8em;
+  padding: 0;
+  list-style: none;
+  columns: 3;
+  column-gap: max(12px, 1cqw);
+  font-size: max(17px, 1.35cqw);
+}
+.ab-clients li {
+  --lh: 1.5;
+  line-height: var(--lh);
+  padding-bottom: 0.8em;
+  break-inside: avoid;
+}
+
+/* Experiences: a row of cards that scrolls sideways and bleeds to the screen edges. */
+.ab-hist-top {
+  align-items: start;
+}
+.ab-ctrl {
+  grid-column: 9 / span 4;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: -20px;
+}
+.ab-arrow.is-off {
+  opacity: 0.35;
+  cursor: default;
+}
+.ab-arrow.is-off:hover {
+  background: var(--grid);
+}
+.ab-track {
+  display: flex;
+  align-items: stretch;
+  gap: max(12px, 1cqw);
+  margin: var(--u) calc(-1 * var(--u)) 0;
+  padding: 0 var(--u);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: var(--u);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.ab-track::-webkit-scrollbar {
+  display: none;
+}
+.ab-track::after {
+  content: '';
+  flex: 0 0 1px;
+}
+.ab-job {
+  flex: 0 0 calc(10 * var(--u));
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  padding: max(24px, 2cqw);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.ab-job-co {
+  margin: 12px 0 0;
+  font-size: max(22px, 2.2cqw);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  font-weight: 500;
+}
+.ab-job-role {
+  margin: 12px 0 0;
+}
+.ab-job-d {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: max(24px, 2cqw) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: max(16px, 1.15cqw);
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.ab-job-d li {
+  position: relative;
+  padding-left: 18px;
+}
+.ab-job-d li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.725em;
+  width: 8px;
+  height: 1px;
+  background: var(--rule);
+}
+
+@container page (max-width: 760px) {
+  .ab-inner {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .ab-lead {
+    margin-top: var(--u);
+    width: auto;
+  }
+  .ab-row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 20px;
+  }
+  .ab-side,
+  .ab-main {
+    grid-column: 1 / -1;
+  }
+  .ab-sec {
+    margin-top: calc(2 * var(--u));
+  }
+  .ab-clients {
+    columns: 2;
+  }
+  /* Each practice label sits above its branch; the trunk hangs from just under the label. */
+  .ab-tree-g {
+    --br: 28px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ab-tree-k,
+  .ab-tree {
+    grid-column: 1 / -1;
+  }
+  .ab-tree-g:first-child {
+    margin-top: 0;
+  }
+  .ab-tree-k {
+    height: auto;
+    margin: 0 0 6px;
+    text-box: trim-both cap alphabetic;
+  }
+  .ab-tree-k::after {
+    display: none;
+  }
+  .ab-tree {
+    margin-left: 0;
+  }
+  .ab-tree li:first-child::after {
+    top: 0;
+  }
+  .ab-tree li:only-child::after {
+    display: block;
+    top: 0;
+    bottom: auto;
+    height: var(--mid);
+  }
+  .ab-moments li {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 12px;
+  }
+  .ab-mo-t,
+  .ab-mo-d {
+    grid-column: 1 / -1;
+  }
+  .ab-hist-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .ab-hist-top .ab-side {
+    grid-column: 1;
+  }
+  .ab-ctrl {
+    display: none;
+  }
+  .ab-track {
+    margin: 20px -20px 0;
+    padding: 0 20px;
+    gap: 12px;
+    scroll-padding-left: 20px;
+  }
+  .ab-job {
+    flex-basis: calc(100cqw - 80px);
+    padding: var(--u);
+  }
+  .ab-job-d {
+    margin-top: var(--u);
+  }
+}

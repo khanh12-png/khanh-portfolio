@@ -1,0 +1,184 @@
+---
+import Base from '../layouts/Base.astro';
+import Media from '../components/Media.astro';
+import { getHomepage, getSettings } from '../lib/sanity';
+import '../styles/home.css';
+
+const home = await getHomepage();
+const s = await getSettings();
+const RATIO = { vertical: '3:4', horizontal: '3:2' } as const;
+
+// A tile within 10 of an axis counts as on that axis.
+const horiz = (x: number) => (Math.abs(x) < 10 ? '' : x < 0 ? 'left' : 'right');
+const vert = (y: number) => (Math.abs(y) < 10 ? '' : y > 0 ? 'top' : 'bottom');
+
+const tiles = home.projects.map((p, i) => {
+  const n = String(i + 1).padStart(2, '0');
+  const w = Math.min(26, Math.max(6, p.size));
+  return {
+    ...p,
+    n,
+    wip: p.status === 'wip',
+    href: `/work/${p.slug}`,
+    aria: `${p.client}${p.caption ? `, ${p.caption}` : ''}${p.status === 'wip' ? '. Case study coming soon' : '. Open case study'}`,
+    style: [
+      `left:${50 + p.x / 2}%`,
+      `top:${50 - p.y / 2}%`,
+      `--w:${w}`,
+      `z-index:${i + 1}`,
+      p.bg ? `background:${p.bg}` : '',
+      p.fg ? `color:${p.fg}` : '',
+    ]
+      .filter(Boolean)
+      .join(';'),
+    ratio: RATIO[p.orientation] ?? '3:2',
+    sizes: `(max-width: 760px) ${Math.ceil(w * 1.42)}vw, ${Math.ceil(w * 0.84)}vw`,
+    h: horiz(p.x),
+    v: vert(p.y),
+  };
+});
+---
+
+<Base current="home" innerClass="kn-inner" pageClass="kn-page" bodyClass="is-home">
+  <main class="kn-main">
+    <h1 class="sr-only">{s.name}, {s.role}</h1>
+    <div class="kn-plot" data-plot>
+      <div class="kn-vline" aria-hidden="true"></div>
+      <div class="kn-hline" aria-hidden="true"></div>
+      <span class="kn-axis kn-axis-t" data-axis="top">{home.labels.top}</span>
+      <span class="kn-axis kn-axis-b" data-axis="bottom">{home.labels.bottom}</span>
+      <span class="kn-axis kn-axis-l" data-axis="left">{home.labels.left}</span>
+      <span class="kn-axis kn-axis-r" data-axis="right">{home.labels.right}</span>
+
+      {
+        tiles.map((t) => {
+          const inner = (
+            <Fragment>
+              <span class="kn-visual">
+                {t.tileImage ? (
+                  <Media media={t.tileImage} ratio={t.ratio} sizes={t.sizes} decorative />
+                ) : (
+                  <span class="kn-ph" aria-hidden="true">
+                    <span>Key visual</span>
+                    <span>{t.n}</span>
+                  </span>
+                )}
+              </span>
+              <span class="kn-cap" aria-hidden="true">
+                <span class="kn-cap-top">
+                  <span>
+                    {t.n} · {t.client}
+                  </span>
+                  {t.wip && <span class="kn-tag">WIP</span>}
+                </span>
+                {t.caption && <span class="kn-cap-sub">{t.caption}</span>}
+              </span>
+            </Fragment>
+          );
+          return t.wip ? (
+            <button
+              class="kn-tile kn-tile-btn"
+              type="button"
+              style={`${t.style};aspect-ratio:${t.ratio.replace(':', ' / ')}`}
+              aria-label={t.aria}
+              data-tile
+              data-wip
+              data-h={t.h}
+              data-v={t.v}
+              data-media>
+              {inner}
+              <span class="kn-wipmsg" role="status" hidden>
+                Coming soon
+              </span>
+            </button>
+          ) : (
+            <a
+              class="kn-tile"
+              href={t.href}
+              style={`${t.style};aspect-ratio:${t.ratio.replace(':', ' / ')}`}
+              aria-label={t.aria}
+              data-tile
+              data-h={t.h}
+              data-v={t.v}
+              data-media>
+              {inner}
+            </a>
+          );
+        })
+      }
+    </div>
+
+    <section class="kn-index" aria-label="Project index">
+      <h2 class="kn-index-h">Index</h2>
+      {
+        tiles.map((t) =>
+          t.wip ? (
+            <div class="kn-row kn-row-wip">
+              <span class="kn-row-n">{t.n}</span>
+              <span class="kn-row-t">{t.client}</span>
+              <span class="kn-tag">WIP</span>
+              {t.caption && <span class="kn-row-q">{t.caption}</span>}
+            </div>
+          ) : (
+            <a class="kn-row" href={t.href}>
+              <span class="kn-row-n">{t.n}</span>
+              <span class="kn-row-t">{t.client}</span>
+              <span />
+              {t.caption && <span class="kn-row-q">{t.caption}</span>}
+            </a>
+          ),
+        )
+      }
+    </section>
+  </main>
+</Base>
+
+<script>
+  const plot = document.querySelector<HTMLElement>('[data-plot]');
+  const tiles = Array.from(document.querySelectorAll<HTMLElement>('[data-tile]'));
+  const axes = Array.from(document.querySelectorAll<HTMLElement>('[data-axis]'));
+
+  // Hover: the tile lifts, the others fade, and the axis labels that don't apply dim.
+  const enter = (t: HTMLElement) => {
+    tiles.forEach((x) => x.classList.toggle('is-active', x === t));
+    plot?.classList.add('has-hover');
+    const h = t.dataset.h, v = t.dataset.v;
+    axes.forEach((a) => {
+      const k = a.dataset.axis!;
+      const horizontal = k === 'left' || k === 'right';
+      const on = horizontal ? !h || k === h : !v || k === v;
+      a.classList.toggle('is-dim', !on);
+    });
+  };
+  const leave = () => {
+    tiles.forEach((x) => x.classList.remove('is-active'));
+    plot?.classList.remove('has-hover');
+    axes.forEach((a) => a.classList.remove('is-dim'));
+  };
+  tiles.forEach((t) => {
+    t.addEventListener('mouseenter', () => enter(t));
+    t.addEventListener('mouseleave', leave);
+    t.addEventListener('focus', () => enter(t));
+    t.addEventListener('blur', leave);
+  });
+
+  // A WIP tile never navigates: it shows "Coming soon" for 2.6s.
+  let timer: number | undefined;
+  tiles
+    .filter((t) => t.hasAttribute('data-wip'))
+    .forEach((t) => {
+      t.addEventListener('click', () => {
+        clearTimeout(timer);
+        document.querySelectorAll<HTMLElement>('.kn-wipmsg').forEach((m) => (m.hidden = true));
+        tiles.forEach((x) => x.classList.remove('has-msg'));
+        const msg = t.querySelector<HTMLElement>('.kn-wipmsg');
+        if (!msg) return;
+        msg.hidden = false;
+        t.classList.add('has-msg');
+        timer = window.setTimeout(() => {
+          msg.hidden = true;
+          t.classList.remove('has-msg');
+        }, 2600);
+      });
+    });
+</script>

@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/contact.css';
+---
+
+<Base title="Page not found" innerClass="ct-inner">
+  <main class="ct-main">
+    <h1 class="nf-h">This page isn’t here.</h1>
+    <p class="nf-p"><a href="/">Back to the homepage</a></p>
+  </main>
+</Base>
+
+<style>
+  .nf-h {
+    margin: 0;
+    font-size: max(30px, 3.2cqw);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    font-weight: 500;
+  }
+  .nf-p {
+    margin: var(--u) 0 0;
+    font-family: var(--mono);
+    font-weight: 400;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+</style>

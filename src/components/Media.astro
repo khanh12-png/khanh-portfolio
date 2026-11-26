@@ -1,0 +1,68 @@
+---
+// One picture or video. Images come from the Sanity CDN with a srcset in WebP/AVIF,
+// cropped to the ratio around the editor's hotspot. Videos autoplay muted, loop, no controls.
+// With nothing uploaded yet, it shows the grey placeholder from the design.
+import { imageSet, RATIO } from '../lib/sanity';
+import type { Media } from '../lib/types';
+
+interface Props {
+  media?: Media | null;
+  ratio?: string | null;
+  sizes?: string;
+  class?: string;
+  eager?: boolean;
+  placeholder?: string;
+  decorative?: boolean;
+}
+const {
+  media,
+  ratio,
+  sizes = '100vw',
+  class: cls = '',
+  eager = false,
+  placeholder,
+  decorative = false,
+} = Astro.props;
+
+const r = ratio && RATIO[ratio] ? ratio.replace(':', ' / ') : undefined;
+const style = r ? `aspect-ratio:${r}` : undefined;
+const set = imageSet(media?.image, ratio);
+const alt = decorative ? '' : media?.alt || '';
+const label = placeholder ?? `Image or video${ratio ? ` · ${ratio}` : ''}`;
+---
+
+{
+  media?.videoUrl ? (
+    <video
+      class={`media ${cls}`}
+      style={style}
+      src={media.videoUrl}
+      poster={set?.src}
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="metadata"
+      aria-label={alt || undefined}
+      aria-hidden={decorative || !alt ? 'true' : undefined}
+      data-media
+    />
+  ) : set ? (
+    <img
+      class={`media ${cls}`}
+      style={style}
+      src={set.src}
+      srcset={set.srcset}
+      sizes={sizes}
+      alt={alt}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      fetchpriority={eager ? 'high' : undefined}
+      data-media
+    />
+  ) : (
+    <div class={`ph ${cls}`} style={style} role="img" aria-label={label} data-media>
+      {label}
+    </div>
+  )
+}

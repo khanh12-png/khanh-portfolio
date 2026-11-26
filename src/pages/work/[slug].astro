@@ -1,0 +1,365 @@
+---
+import Base from '../../layouts/Base.astro';
+import Media from '../../components/Media.astro';
+import ReadMoreButton from '../../components/ReadMoreButton.astro';
+import { getCaseStudies } from '../../lib/sanity';
+import type { CaseStudy, ReadMore, Section } from '../../lib/types';
+import { groupCredits, paras } from '../../lib/text';
+import '../../styles/case.css';
+
+export async function getStaticPaths() {
+  const all = await getCaseStudies();
+  // WIP projects never open, so they get no page.
+  return all.filter((p) => p.status === 'live' && p.slug).map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+
+const { p } = Astro.props as { p: CaseStudy };
+const roles = p.roles ?? [];
+const awards = (p.awards ?? []).filter((a) => a && a.trim());
+const sections = (p.sections ?? []).filter(Boolean);
+
+// Spacing between blocks: picture after picture is tight, a statement gets 1u, anything else 3u.
+const MEDIA_TYPES = new Set(['full', 'pair', 'half', 'carousel', 'split']);
+const gapFor = (b: Section, i: number) => {
+  const prev = sections[i - 1];
+  const prevMedia = !prev || MEDIA_TYPES.has(prev._type);
+  if (MEDIA_TYPES.has(b._type) && prevMedia) return 'max(12px, 1cqw)';
+  if (b._type === 'statement' || prev?._type === 'statement') return 'var(--u)';
+  return 'calc(3 * var(--u))';
+};
+
+const hasMore = (rm?: ReadMore | null) => paras(rm?.paragraphs).length > 0;
+const modals = sections
+  .filter((b): b is Extract<Section, { _type: 'statement' | 'split' }> =>
+    (b._type === 'statement' || b._type === 'split') && hasMore(b.readMore),
+  )
+  .map((b) => ({ id: `rm-${b._key}`, label: b.label, headline: b.headline, rm: b.readMore!, real: !p._id.startsWith('placeholder-') }));
+
+const description = [p.oneLiner, p.challenge].filter((x) => x && !x.startsWith('[')).join(' ') || undefined;
+---
+
+<Base title={p.client} description={description} shareImage={p.keyVisual?.image} innerClass="cs-inner">
+  <main>
+    <section class="cs-intro" aria-labelledby="cs-client">
+      <h1 class="cs-title" id="cs-client">
+        <span class="cs-client trim">{p.client}</span>
+        {p.year && <span class="cs-year trim">{p.year}</span>}
+      </h1>
+      {p.oneLiner && <p class="cs-line">{p.oneLiner}</p>}
+      {
+        roles.length > 0 && (
+          <div class="cs-meta">
+            <p class="cs-meta-k trim" id="cs-role-k">
+              Role
+            </p>
+            <ul class="cs-scope" aria-labelledby="cs-role-k">
+              {roles.map((r) => (
+                <li class="cs-item">{r}</li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+      {
+        awards.length > 0 && (
+          <div class="cs-meta cs-awards">
+            <p class="cs-meta-k trim" id="cs-award-k">
+              {awards.length > 1 ? 'Awards' : 'Award'}
+            </p>
+            <ul class="cs-scope" aria-labelledby="cs-award-k">
+              {awards.map((a) => (
+                <li class="cs-item">{a}</li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </section>
+
+    <Media media={p.keyVisual} ratio="16:9" class="cs-kv" eager placeholder="Key visual · 16:9" />
+
+    {
+      (p.challenge || p.solution) && (
+        <section class="cs-cs" aria-label="Challenge and solution">
+          <article class="cs-card">
+            <h2 class="cs-label">The challenge</h2>
+            <p class="cs-statement">{p.challenge}</p>
+          </article>
+          <article class="cs-card">
+            <h2 class="cs-label">The solution</h2>
+            <p class="cs-statement">{p.solution}</p>
+          </article>
+        </section>
+      )
+    }
+
+    {
+      sections.map((b, i) => {
+        const style = `margin-top:${gapFor(b, i)}`;
+        switch (b._type) {
+          case 'statement':
+            return (
+              <section class="cs-stmt" style={style}>
+                {b.label && <p class="cs-label cs-stmt-l">{b.label}</p>}
+                <h2 class="cs-stmt-h">{b.headline}</h2>
+                {hasMore(b.readMore) && <ReadMoreButton target={`rm-${b._key}`} headline={b.headline} />}
+              </section>
+            );
+          case 'split':
+            return (
+              <section class={`cs-split ${b.side === 'right' ? 'is-right' : ''}`} style={style}>
+                <Media
+                  media={b.media}
+                  ratio={b.ratio ?? '4:5'}
+                  class="cs-split-media"
+                  sizes="(max-width: 760px) 100vw, 50vw"
+                />
+                <div class="cs-split-col">
+                  {b.topMedia && (
+                    <Media media={b.topMedia} ratio={b.topRatio ?? '3:2'} sizes="(max-width: 760px) 100vw, 50vw" />
+                  )}
+                  <article class="cs-tcard">
+                    <h2 class="cs-tcard-h">{b.headline}</h2>
+                    <div class="cs-tcard-f">
+                      {b.label && <p class="cs-tcard-l">{b.label}</p>}
+                      {hasMore(b.readMore) && <ReadMoreButton target={`rm-${b._key}`} headline={b.headline} />}
+                    </div>
+                  </article>
+                </div>
+              </section>
+            );
+          case 'full':
+            return (
+              <figure class="cs-fig" style={style}>
+                <Media media={b.media} ratio={b.ratio ?? '16:9'} />
+                {b.caption && <figcaption class="cs-cap">{b.caption}</figcaption>}
+              </figure>
+            );
+          case 'pair':
+            return (
+              <figure class="cs-fig" style={style}>
+                <div class="cs-pair">
+                  <Media media={b.mediaLeft} ratio={b.ratio ?? '4:5'} sizes="(max-width: 760px) 100vw, 50vw" />
+                  <Media media={b.mediaRight} ratio={b.ratio ?? '4:5'} sizes="(max-width: 760px) 100vw, 50vw" />
+                </div>
+                {b.caption && <figcaption class="cs-cap">{b.caption}</figcaption>}
+              </figure>
+            );
+          case 'half':
+            return (
+              <figure class="cs-fig cs-half" style={style}>
+                {b.caption && <figcaption class="cs-cap cs-half-cap">{b.caption}</figcaption>}
+                <Media
+                  media={b.media}
+                  ratio={b.ratio ?? '4:5'}
+                  class="cs-half-img"
+                  sizes="(max-width: 760px) 100vw, 50vw"
+                />
+              </figure>
+            );
+          case 'carousel': {
+            const slides = (b.slides ?? []).length ? b.slides! : [null];
+            const ratio = b.ratio ?? '16:9';
+            return (
+              <figure
+                class="cs-fig cs-car"
+                style={`${style};aspect-ratio:${ratio.replace(':', ' / ')}`}
+                aria-roledescription="carousel"
+                aria-label={`Carousel, ${slides.length} slides`}
+                tabindex="0"
+                data-carousel>
+                {slides.map((m, k) => (
+                  <div
+                    class="cs-slide"
+                    role="group"
+                    aria-roledescription="slide"
+                    aria-label={`Slide ${k + 1} of ${slides.length}`}
+                    aria-hidden={k === 0 ? undefined : 'true'}
+                    data-slide>
+                    <Media media={m} ratio={ratio} placeholder={`Slide ${k + 1} of ${slides.length} · ${ratio}`} />
+                  </div>
+                ))}
+                {slides.length > 1 && (
+                  <Fragment>
+                    <button class="cs-slide-nav" type="button" aria-label="Previous slide" style="left:0" data-prev />
+                    <button class="cs-slide-nav" type="button" aria-label="Next slide" style="right:0" data-next />
+                    <div class="cs-dots">
+                      {slides.map((_, k) => (
+                        <button
+                          class="cs-dot"
+                          type="button"
+                          aria-label={`Go to slide ${k + 1}`}
+                          aria-current={k === 0 ? 'true' : 'false'}
+                          data-dot={k}>
+                          <span />
+                        </button>
+                      ))}
+                    </div>
+                  </Fragment>
+                )}
+              </figure>
+            );
+          }
+          case 'overview':
+            return (
+              <section class="cs-row12 cs-end" style={style} aria-label="Overview">
+                <h2 class="cs-side trim">Overview</h2>
+                <div class="cs-mainc cs-ov">
+                  {paras(b.paragraphs).map((para) => (
+                    <p>{para}</p>
+                  ))}
+                </div>
+              </section>
+            );
+          case 'credits':
+            return (
+              <section class="cs-row12 cs-end" style={style} aria-label="Credits">
+                <h2 class="cs-side trim">Credits</h2>
+                <div class="cs-mainc">
+                  <dl class="cs-credits">
+                    {groupCredits(b.items).map((c) => (
+                      <div>
+                        <dt>{c.role}</dt>
+                        {c.names.map((n) => (
+                          <dd>{n}</dd>
+                        ))}
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </section>
+            );
+          default:
+            return null;
+        }
+      })
+    }
+  </main>
+
+  {
+    modals.map((m) => (
+      <div
+        class="cs-modal"
+        id={m.id}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={`${m.id}-h`}
+        hidden
+        data-modal
+        slot="overlay">
+        <button class="cs-modal-bg" type="button" aria-label="Close" tabindex="-1" data-close />
+        <div class="cs-modal-wrap">
+          <article class="cs-panel">
+            {m.label && <p class="cs-panel-l">{m.label}</p>}
+            <h2 class="cs-panel-h" id={`${m.id}-h`}>
+              {m.headline}
+            </h2>
+            {m.rm.media && (m.rm.media.image || m.rm.media.videoUrl || !m.real) && (
+              <div class="cs-panel-img">
+                <Media media={m.rm.media} ratio={m.rm.ratio ?? '16:9'} sizes="560px" />
+              </div>
+            )}
+            <div class="cs-panel-body">
+              {paras(m.rm.paragraphs).map((para) => (
+                <p>{para}</p>
+              ))}
+            </div>
+          </article>
+          <button class="cs-close" type="button" aria-label="Close" data-close>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5" fill="none" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    ))
+  }
+</Base>
+
+<script>
+  // ——— Read more: modal with a blurred backdrop, focus trap, Esc and backdrop close, scroll lock.
+  let openModal: HTMLElement | null = null;
+  let opener: HTMLElement | null = null;
+  const focusables = (el: HTMLElement) =>
+    Array.from(el.querySelectorAll<HTMLElement>('a[href], button:not([tabindex="-1"]), [tabindex="0"]'));
+
+  const close = () => {
+    if (!openModal) return;
+    openModal.hidden = true;
+    openModal = null;
+    document.documentElement.style.overflow = '';
+    opener?.focus();
+  };
+  const open = (id: string, from: HTMLElement) => {
+    const m = document.getElementById(id);
+    if (!m) return;
+    opener = from;
+    openModal = m;
+    m.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    (m.querySelector<HTMLElement>('.cs-close') ?? focusables(m)[0])?.focus();
+  };
+  document.querySelectorAll<HTMLElement>('[data-readmore]').forEach((b) =>
+    b.addEventListener('click', () => open(b.dataset.readmore!, b)),
+  );
+  document.querySelectorAll<HTMLElement>('[data-modal] [data-close]').forEach((b) => b.addEventListener('click', close));
+  document.addEventListener('keydown', (e) => {
+    if (!openModal) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      close();
+    } else if (e.key === 'Tab') {
+      const f = focusables(openModal);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      } else if (!openModal.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  // ——— Carousel: tap either half, a dot, swipe, or arrow keys when focused.
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((car) => {
+    const slides = Array.from(car.querySelectorAll<HTMLElement>('[data-slide]'));
+    const dots = Array.from(car.querySelectorAll<HTMLElement>('[data-dot]'));
+    if (slides.length < 2) return;
+    let at = 0;
+    const go = (k: number) => {
+      at = (k + slides.length) % slides.length;
+      slides.forEach((s, i) => {
+        s.classList.toggle('is-on', i === at);
+        if (i === at) s.removeAttribute('aria-hidden');
+        else s.setAttribute('aria-hidden', 'true');
+      });
+      dots.forEach((d, i) => d.setAttribute('aria-current', String(i === at)));
+    };
+    car.querySelector('[data-prev]')?.addEventListener('click', () => go(at - 1));
+    car.querySelector('[data-next]')?.addEventListener('click', () => go(at + 1));
+    dots.forEach((d) => d.addEventListener('click', () => go(Number(d.dataset.dot))));
+    car.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        go(at - 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        go(at + 1);
+      }
+    });
+    let x0: number | null = null;
+    car.addEventListener('touchstart', (e) => (x0 = e.touches[0].clientX), { passive: true });
+    car.addEventListener('touchend', (e) => {
+      if (x0 == null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      x0 = null;
+      if (Math.abs(dx) > 40) go(dx < 0 ? at + 1 : at - 1);
+    });
+    go(0);
+  });
+</script>

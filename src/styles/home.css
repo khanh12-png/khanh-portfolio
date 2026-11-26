@@ -1,0 +1,352 @@
+/* Homepage. Desktop: one screen, no scroll. The page is 36 units wide and 23 tall,
+   so the grid, margins and matrix scale together. */
+.is-home {
+  --menu-right: calc(100vw / 12);
+}
+.kn-inner {
+  --u: min(calc(100cqw / 36), calc(100vh / 23));
+  --side: var(--u);
+  --kn-screen: 100vh;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: var(--u) calc(50cqw - 17 * var(--u));
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: var(--u) var(--u);
+  background-position: calc(50% + var(--u) / 2) 0;
+}
+@supports (height: 100svh) {
+  .kn-inner {
+    --kn-screen: 100svh;
+  }
+}
+.kn-main {
+  flex: 1 1 auto;
+  padding-top: var(--u);
+}
+/* The desktop homepage never scrolls, so at rest the header panes are transparent. */
+.kn-inner .glass:not(.is-over) {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Matrix: 30 × 18 units, centred, so both axes sit on grid lines at any size. */
+.kn-plot {
+  position: relative;
+  width: calc(30 * var(--u));
+  height: calc(18 * var(--u));
+  margin: 0 auto;
+  --hx: calc(10 * var(--u));
+  --hy: calc(8 * var(--u));
+}
+.kn-vline {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - var(--hy));
+  width: 1px;
+  height: calc(var(--hy) * 2);
+  background: var(--rule);
+}
+.kn-hline {
+  position: absolute;
+  top: 50%;
+  left: calc(50% - var(--hx));
+  height: 1px;
+  width: calc(var(--hx) * 2);
+  background: var(--rule);
+}
+/* Each label sits just past the end of its axis line, 6px away. */
+.kn-axis {
+  position: absolute;
+  z-index: 15;
+  font-size: max(17px, 1.35cqw);
+  line-height: 1;
+  padding: 3px 7px;
+  background: var(--bg);
+  border-radius: 4px;
+  white-space: nowrap;
+  color: var(--ink);
+  transition: color var(--ease);
+}
+.kn-axis.is-dim {
+  color: #b3b3b3;
+}
+.kn-axis-t {
+  left: 50%;
+  top: calc(50% - var(--hy));
+  transform: translate(-50%, calc(-100% - 6px));
+}
+.kn-axis-b {
+  left: 50%;
+  top: calc(50% + var(--hy));
+  transform: translate(-50%, 6px);
+}
+.kn-axis-l {
+  left: calc(50% - var(--hx));
+  top: 50%;
+  transform: translate(calc(-100% - 6px), -50%);
+}
+.kn-axis-r {
+  left: calc(50% + var(--hx));
+  top: 50%;
+  transform: translate(6px, -50%);
+}
+
+/* Tiles: position from the CMS (−100 to 100), width as % of the plot. */
+.kn-tile {
+  position: absolute;
+  display: block;
+  width: calc(var(--w) * 1%);
+  transform: translate(-50%, -50%);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.08),
+    0 6px 18px rgba(0, 0, 0, 0.08);
+  text-decoration: none;
+  transition:
+    opacity var(--ease),
+    transform var(--ease);
+  outline-offset: 4px;
+}
+.kn-tile-btn {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.kn-tile:hover,
+.kn-tile:focus-visible {
+  transform: translate(-50%, -50%) scale(1.04);
+}
+.kn-tile:focus-visible {
+  outline: 2px solid var(--ink);
+}
+.kn-plot.has-hover .kn-tile:not(.is-active) {
+  opacity: 0.28;
+}
+.kn-tile.is-active,
+.kn-tile.has-msg {
+  z-index: 20 !important;
+}
+.kn-visual {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.kn-visual .media {
+  width: 100%;
+  height: 100%;
+}
+.kn-ph {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 8px;
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Hover caption: a small white card 10px below the tile's left edge. */
+.kn-cap {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 10px);
+  display: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: max(11px, 0.85cqw);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  border-radius: 4px;
+}
+.kn-tile.is-active .kn-cap {
+  display: flex;
+}
+.kn-cap-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  justify-content: space-between;
+}
+.kn-cap-sub {
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: max(16px, 1.15cqw);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.kn-tag {
+  display: inline-block;
+  padding: 3px 6px 2px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: max(11px, 0.85cqw);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  color: #ffffff;
+  border-radius: 4px;
+}
+.kn-wipmsg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 9px 12px 8px;
+  background: var(--ink);
+  color: #ffffff;
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: max(11px, 0.85cqw);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  border-radius: 4px;
+}
+.kn-wipmsg[hidden] {
+  display: none;
+}
+
+/* Phone index. Hidden on desktop. */
+.kn-index {
+  display: none;
+  background: var(--bg);
+}
+.kn-index-h {
+  margin: 0 0 12px;
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: max(11px, 0.85cqw);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.kn-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  align-items: baseline;
+  min-height: 44px;
+  padding: 14px 0;
+  border-top: 1px solid var(--rule);
+  text-decoration: none;
+  color: var(--ink);
+}
+.kn-row-n {
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: max(11px, 0.85cqw);
+  color: var(--ink-2);
+  letter-spacing: 0.06em;
+}
+.kn-row-t {
+  font-weight: 500;
+  font-size: 22px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.kn-row-q {
+  grid-column: 2 / 4;
+  font-size: 16px;
+  color: var(--ink-2);
+}
+
+@container page (max-width: 760px) {
+  .kn-inner {
+    --u: calc(100cqw / 12);
+    --side: var(--u);
+    min-height: 0;
+    padding: var(--u) var(--u) calc(2 * var(--u));
+    background-position: 0 0;
+  }
+  /* The matrix fills the first screen. Its height is rounded down to a multiple of 2u
+     so the axes land on grid lines. */
+  .kn-plot {
+    width: calc(10 * var(--u));
+    --ph: round(down, calc(var(--kn-screen) - 7 * var(--u)), calc(2 * var(--u)));
+    height: var(--ph);
+    --hx: calc(5 * var(--u));
+    --hy: calc(var(--ph) / 2 - var(--u));
+    /* The space under the plot fills out the first screen, so the Index starts where the screen ends. */
+    margin-bottom: calc(var(--kn-screen) - 4 * var(--u) - var(--ph));
+  }
+  /* The horizontal axis runs the full width. Side labels sit above its two ends. */
+  .kn-axis-l {
+    left: 0;
+    transform: translate(0, calc(-100% - 6px));
+    padding-left: 0;
+  }
+  .kn-axis-r {
+    left: auto;
+    right: 0;
+    transform: translate(0, calc(-100% - 6px));
+    padding-right: 0;
+  }
+  .kn-tile {
+    width: calc(var(--w) * 1.7%);
+  }
+  .kn-ph {
+    padding: 5px;
+    font-size: 7px;
+  }
+  .kn-tile.is-active .kn-cap {
+    display: none;
+  }
+  .kn-wipmsg {
+    padding: 7px 9px 6px;
+  }
+  .kn-index {
+    display: block;
+    margin: 0 calc(-1 * var(--u)) calc(-2 * var(--u));
+    padding: var(--u) 0 calc(2 * var(--u));
+  }
+  .kn-index-h {
+    padding: 0 var(--u);
+  }
+  .kn-row {
+    padding: 16px var(--u);
+  }
+  /* The index scrolls under the header, so the soft pane comes back. */
+  .kn-inner .glass:not(.is-over) {
+    background: rgba(247, 247, 247, 0.6);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+}
+@supports not (width: round(down, 10px, 4px)) {
+  @container page (max-width: 760px) {
+    .kn-plot {
+      --ph: calc(var(--kn-screen) - 7 * var(--u));
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kn-tile:hover,
+  .kn-tile:focus-visible {
+    transform: translate(-50%, -50%);
+  }
+}

@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro';
+import { getContact } from '../lib/sanity';
+import '../styles/contact.css';
+
+const c = await getContact();
+---
+
+<Base title="Contact" current="contact" innerClass="ct-inner">
+  <main class="ct-main">
+    <h1 class="ct-big trim" data-fit><span>{c.headline}</span></h1>
+    <div class="ct-links">
+      {c.email && <a class="ct-link" href={`mailto:${c.email}`}>{c.email}</a>}
+      {
+        c.links.map((l) => (
+          <a class="ct-link" href={l.url} target="_blank" rel="noopener">
+            {l.label}
+          </a>
+        ))
+      }
+    </div>
+  </main>
+  <footer class="ct-foot">
+    {c.city && <p class="ct-city">{c.city}</p>}
+    <p class="ct-time"><time data-clock data-tz={c.timeZone}>&nbsp;</time></p>
+  </footer>
+</Base>
+
+<script>
+  // "Let's talk" fills exactly the width between the margins, measured by the visible letters.
+  // The text box includes the side space built into the first letter and the tracking after the
+  // last, so: measure the ink at 1000px, scale it to the width, and shift it by the left overhang.
+  const h = document.querySelector<HTMLElement>('[data-fit]');
+  const span = h?.querySelector('span');
+  const fit = () => {
+    if (!h || !span) return;
+    const box = h.getBoundingClientRect().width;
+    if (!box) return;
+    const cs = getComputedStyle(h);
+    const ctx = document.createElement('canvas').getContext('2d');
+    if (!ctx) return;
+    ctx.font = `${cs.fontWeight} 1000px ${cs.fontFamily}`;
+    if ('letterSpacing' in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '-45px';
+    const t = ctx.measureText(span.textContent ?? '');
+    const ink = t.actualBoundingBoxLeft + t.actualBoundingBoxRight;
+    if (!ink) return;
+    const size = Math.floor(((1000 * box) / ink) * 100) / 100;
+    const shift = Math.round(((t.actualBoundingBoxLeft * size) / 1000) * 10) / 10;
+    h.style.fontSize = `${size}px`;
+    h.style.textIndent = `${shift}px`;
+  };
+  window.addEventListener('resize', fit);
+  document.fonts?.ready.then(fit);
+  fit();
+
+  // Live clock for the CMS time zone, rendered in the browser only. Ticks every second.
+  const el = document.querySelector<HTMLElement>('[data-clock]');
+  if (el) {
+    const tz = el.dataset.tz || 'Asia/Ho_Chi_Minh';
+    const tick = () => {
+      const now = new Date();
+      let time = '--:--:--';
+      let zone = '';
+      try {
+        time = new Intl.DateTimeFormat('en-GB', {
+          timeZone: tz,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false,
+        }).format(now);
+        zone =
+          new Intl.DateTimeFormat('en-GB', { timeZone: tz, timeZoneName: 'shortOffset' })
+            .formatToParts(now)
+            .find((p) => p.type === 'timeZoneName')?.value ?? '';
+      } catch {}
+      el.textContent = zone ? `${time} ${zone}` : time;
+    };
+    tick();
+    setInterval(tick, 1000);
+  }
+</script>
